@@ -95,8 +95,7 @@ class VLLMClient:
                             f"vLLM returned invalid JSON for {path}"
                         ) from exc
 
-                message = response_text[:1000] if response_text else '<empty response>'
-                message = self._redact_api_key(message)
+                message = self._redact_api_key(response_text)[:1000] if response_text else '<empty response>'
                 last_error = VLLMError(
                     f"vLLM returned HTTP {status} for {path}: {message}"
                 )
@@ -120,5 +119,5 @@ class VLLMClient:
         if self.model not in model_ids:
             available = ', '.join(str(model_id) for model_id in model_ids) or '<none>'
             raise VLLMError(
-                f"model {self.model!r} is not served; available models: {available}"
+                self._redact_api_key(f"model {self.model!r} is not served; available models: {available}")
             )
